@@ -28,7 +28,12 @@ public class UserService
         var userId = await _userRepository.GetActiveUserIdByEmailAsync(email);
         if (!userId.HasValue) return;
 
-        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+        var randomBytes = new byte[32];
+        using (var randomNumberGenerator = RandomNumberGenerator.Create())
+        {
+            randomNumberGenerator.GetBytes(randomBytes);
+        }
+        var token = Convert.ToBase64String(randomBytes)
             .Replace("+", "").Replace("/", "").Replace("=", "");
         await _userRepository.CreatePasswordResetAsync(userId.Value, email, token, DateTime.UtcNow.AddMinutes(30));
     }

@@ -82,8 +82,10 @@ public class ImageImportService: IImageImportService
             : extension is ".jpg" or ".jpeg"
                 ? bytesRead >= 3 && header[0] == 0xff && header[1] == 0xd8 && header[2] == 0xff
                 : bytesRead >= 12
-                    && header.AsSpan(0, 4).SequenceEqual("RIFF"u8)
-                    && header.AsSpan(8, 4).SequenceEqual("WEBP"u8);
+                    && header[0] == (byte)'R' && header[1] == (byte)'I'
+                    && header[2] == (byte)'F' && header[3] == (byte)'F'
+                    && header[8] == (byte)'W' && header[9] == (byte)'E'
+                    && header[10] == (byte)'B' && header[11] == (byte)'P';
 
         if (!hasValidSignature)
             throw new ArgumentException("The file content does not match its image type.");

@@ -120,6 +120,8 @@ public class ExcelImportService : IExcelImportService
     private static string ComputeHash(params string[] parts)
     {
         var normalized = parts.Select(part => new string((part ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray())).ToArray();
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("|||", normalized)))).ToLowerInvariant();
+        using var sha256 = SHA256.Create();
+        var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(string.Join("|||", normalized)));
+        return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
     }
 }

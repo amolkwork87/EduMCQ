@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using EduMcq.Interfaces;
 using EduMcq.Models;
 using Microsoft.Extensions.Configuration;
@@ -24,7 +25,7 @@ public class OtpService
         if (await _otpRepository.CountRecentOtpsAsync(phone) >= 5)
             return (false, "Too many OTP requests. Try again after some time.", null);
 
-        var otp = Random.Shared.Next(100000, 999999).ToString();
+        var otp = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
         var expiryMinutes = _config.GetValue<int>("Otp:ExpiryMinutes", 10);
         await _otpRepository.StoreOtpAsync(phone, otp, purpose, DateTime.UtcNow.AddMinutes(expiryMinutes));
         _logger.LogWarning("OTP for {Phone}: {Otp} (valid {Minutes} min)", phone, otp, expiryMinutes);

@@ -22,8 +22,9 @@ public class ExcelImportRepository : IExcelImportRepository
         await using var transaction = await connection.BeginTransactionAsync();
         try
         {
-            foreach (var batch in questions.Chunk(100))
+            for (var batchStart = 0; batchStart < questions.Count; batchStart += 100)
             {
+                var batch = questions.Skip(batchStart).Take(100).ToArray();
                 var questionRows = batch.Select(question =>
                 {
                     var row = question.Row;

@@ -1,11 +1,13 @@
-﻿namespace EduMcq.Common;
+using System.Security.Cryptography;
+
+namespace EduMcq.Common;
 
 public static class Helper
 {
 
     public string GenerateOtp()
     {
-        return Random.Shared.Next(100000, 999999).ToString();
+        return RandomNumberGenerator.GetInt32(100000, 999999).ToString();
     }
 
     public string NormalizePhone(string phone)

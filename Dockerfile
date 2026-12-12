@@ -23,7 +23,7 @@ RUN dotnet publish EduMcq.API/EduMcq.API.csproj \
     --no-restore
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:3.1 AS final
 
 WORKDIR /app
 

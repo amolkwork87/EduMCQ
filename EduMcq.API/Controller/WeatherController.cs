@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace EduMcq.API.Controllers;
 
@@ -6,8 +7,18 @@ namespace EduMcq.API.Controllers;
 [Route("api")]
 public class WeatherController : ControllerBase
 {
-    record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+    public class WeatherForecast
     {
+        public WeatherForecast(DateTime date, int temperatureC, string? summary)
+        {
+            Date = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            TemperatureC = temperatureC;
+            Summary = summary;
+        }
+
+        public string Date { get; }
+        public int TemperatureC { get; }
+        public string? Summary { get; }
         public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
     }
 
@@ -16,6 +27,7 @@ public class WeatherController : ControllerBase
     [HttpGet("weatherforecast")]
     public async Task<IActionResult> GetWeatherForecast()
     {
+        var random = new Random();
 
         var summaries = new[]
         {
@@ -24,9 +36,9 @@ public class WeatherController : ControllerBase
         var forecast = Enumerable.Range(1, 5).Select(index =>
                 new WeatherForecast
                 (
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
+                    DateTime.Now.AddDays(index),
+                    random.Next(-20, 55),
+                    summaries[random.Next(summaries.Length)]
                 ))
                 .ToArray();
         return Ok(forecast);
